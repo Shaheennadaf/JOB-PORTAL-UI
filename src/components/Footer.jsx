@@ -1,6 +1,27 @@
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 
 const Footer = () => {
+  const [showCookieInfo, setShowCookieInfo] = useState(false);
+  const cookieInfoRef = useRef(null);
+
+  // Close the cookie tooltip on ESC key or a tap elsewhere
+  useEffect(() => {
+    if (!showCookieInfo) return;
+    const handleEsc = (e) => {
+      if (e.key === "Escape") setShowCookieInfo(false);
+    };
+    const handlePointerDown = (e) => {
+      if (!cookieInfoRef.current?.contains(e.target)) setShowCookieInfo(false);
+    };
+    window.addEventListener("keydown", handleEsc);
+    window.addEventListener("pointerdown", handlePointerDown);
+    return () => {
+      window.removeEventListener("keydown", handleEsc);
+      window.removeEventListener("pointerdown", handlePointerDown);
+    };
+  }, [showCookieInfo]);
+
   return (
     <footer className="relative bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 text-white overflow-hidden">
       {/* Background Elements */}
@@ -149,10 +170,38 @@ const Footer = () => {
                 <span className="relative z-10">Terms of Service</span>
                 <div className="absolute inset-0 bg-gradient-to-r from-primary-600/20 to-purple-600/20 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300 -inset-2"></div>
               </a>
-              <a className="group relative hover:text-white transition-colors duration-300">
-                <span className="relative z-10">Cookie Policy</span>
-                <div className="absolute inset-0 bg-gradient-to-r from-primary-600/20 to-purple-600/20 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300 -inset-2"></div>
-              </a>
+              <div
+                ref={cookieInfoRef}
+                className="relative"
+                onMouseEnter={() => setShowCookieInfo(true)}
+                onMouseLeave={() => setShowCookieInfo(false)}
+              >
+                {/* "!" overrides the global button styles in index.css */}
+                <button
+                  type="button"
+                  aria-describedby="cookie-policy-tooltip"
+                  onClick={() => setShowCookieInfo(true)}
+                  onFocus={() => setShowCookieInfo(true)}
+                  onBlur={() => setShowCookieInfo(false)}
+                  className="group relative block cursor-pointer hover:text-white font-normal! transform-none! shadow-none! transition-colors! duration-300"
+                >
+                  <span className="relative z-10">Cookie Policy</span>
+                  <div className="absolute inset-0 bg-gradient-to-r from-primary-600/20 to-purple-600/20 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300 -inset-2"></div>
+                </button>
+                <div
+                  id="cookie-policy-tooltip"
+                  role="tooltip"
+                  className={`absolute bottom-full left-1/2 -translate-x-1/2 z-20 w-48 sm:w-56 pb-3 transition-opacity duration-200 ${
+                    showCookieInfo ? "visible opacity-100" : "invisible opacity-0"
+                  }`}
+                >
+                  <div className="relative px-4 py-3 bg-gray-800 border border-gray-600 rounded-xl shadow-xl text-xs leading-relaxed text-center text-gray-200">
+                    We store data in your browser to keep you signed in and
+                    remember your saved jobs.
+                    <span className="absolute top-full left-1/2 -translate-x-1/2 -translate-y-1/2 rotate-45 w-2.5 h-2.5 bg-gray-800 border-b border-r border-gray-600"></span>
+                  </div>
+                </div>
+              </div>
               <Link
                 to="/contact"
                 className="group relative hover:text-white transition-colors duration-300"
